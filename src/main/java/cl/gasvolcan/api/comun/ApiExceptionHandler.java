@@ -3,6 +3,7 @@ package cl.gasvolcan.api.comun;
 import cl.gasvolcan.api.auth.ConflictoRegistroException;
 import cl.gasvolcan.api.auth.CredencialesInvalidasException;
 import cl.gasvolcan.api.auth.DatosRegistroInvalidosException;
+import cl.gasvolcan.api.seleccion.DatosSeleccionInvalidosException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
@@ -41,6 +42,15 @@ public class ApiExceptionHandler {
 	@ExceptionHandler(DatosRegistroInvalidosException.class)
 	public ResponseEntity<ProblemDetail> manejarDatosRegistroInvalidos(
 			DatosRegistroInvalidosException excepcion) {
+		ProblemDetail detalle = ProblemDetail.forStatusAndDetail(
+				HttpStatus.BAD_REQUEST,
+				excepcion.getMessage());
+		return ResponseEntity.badRequest().body(detalle);
+	}
+
+	@ExceptionHandler(DatosSeleccionInvalidosException.class)
+	public ResponseEntity<ProblemDetail> manejarDatosSeleccionInvalidos(
+			DatosSeleccionInvalidosException excepcion) {
 		ProblemDetail detalle = ProblemDetail.forStatusAndDetail(
 				HttpStatus.BAD_REQUEST,
 				excepcion.getMessage());

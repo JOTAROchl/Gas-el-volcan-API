@@ -80,6 +80,10 @@ public class JwtSecurityConfig {
 								"/swagger-ui/**",
 								"/swagger-ui.html")
 						.permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/contactos")
+						.permitAll()
+						.requestMatchers(HttpMethod.GET, "/api/contactos", "/api/contactos/**")
+						.hasRole("ADMINISTRADOR")
 						.requestMatchers(HttpMethod.GET, "/api/productos", "/api/productos/**")
 						.permitAll()
 						.requestMatchers(HttpMethod.POST, "/api/productos")

@@ -89,6 +89,12 @@ rol de administrador en el formulario público.
 | `POST` | `/api/productos` | Administrador | Crear un producto; el código lo genera el backend |
 | `PUT` | `/api/productos/{codigo}` | Administrador | Actualizar un producto |
 | `DELETE` | `/api/productos/{codigo}` | Administrador | Eliminar un producto |
+| `GET` | `/api/seleccion` | Cliente autenticado | Consultar la selección de la cuenta |
+| `POST` | `/api/seleccion` | Cliente autenticado | Agregar unidades de un producto a la selección |
+| `DELETE` | `/api/seleccion/{codigoProducto}` | Cliente autenticado | Quitar un producto de la selección |
+| `DELETE` | `/api/seleccion` | Cliente autenticado | Vaciar la selección |
+| `POST` | `/api/contactos` | Público | Enviar una consulta de contacto |
+| `GET` | `/api/contactos` | Administrador | Consultar los mensajes recibidos |
 
 Los errores de validación responden `400`, la falta de autenticación `401`, los
 permisos insuficientes `403`, un recurso inexistente `404` y los conflictos de
@@ -106,11 +112,12 @@ Para probar operaciones administrativas en Swagger, usa **Authorize** con
 
 ## Alcance actual y límites
 
-El frontend consume el catálogo y la autenticación de esta API. Las operaciones
-administrativas de productos envían el JWT como Bearer. La selección de
-productos, la solicitud de reserva y el formulario de contacto continúan siendo
-funciones demostrativas del frontend: no se persisten ni se procesan como
-pedidos reales.
+La API ofrece el catálogo, la autenticación, la selección y el formulario de
+contacto. El frontend debe enviar el JWT al usar la selección; las operaciones
+administrativas de productos y la consulta de mensajes de contacto requieren un
+JWT de administrador. La selección es independiente por cuenta y no reserva
+stock ni constituye una compra. El formulario de contacto almacena consultas
+para revisión administrativa; no envía correos ni crea pedidos o reservas.
 
 La configuración local utiliza el proxy de Vite. Si frontend y API se
 despliegan en orígenes distintos, configura CORS para los orígenes permitidos y
