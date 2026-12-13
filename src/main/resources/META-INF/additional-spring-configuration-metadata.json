@@ -1,0 +1,19 @@
+{
+  "properties": [
+    {
+      "name": "security.jwt.secret",
+      "type": "java.lang.String",
+      "description": "Base64-encoded secret used to sign and verify JWTs."
+    },
+    {
+      "name": "security.jwt.issuer",
+      "type": "java.lang.String",
+      "description": "Issuer value written to and validated in JWTs."
+    },
+    {
+      "name": "security.jwt.expiration",
+      "type": "java.time.Duration",
+      "description": "Lifetime of issued JWTs, expressed as an ISO-8601 duration."
+    }
+  ]
+}
