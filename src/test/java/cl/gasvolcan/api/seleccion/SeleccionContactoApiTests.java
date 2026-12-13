@@ -22,7 +22,9 @@ import java.math.BigDecimal;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -163,6 +165,30 @@ class SeleccionContactoApiTests {
 				.andExpect(jsonPath("$.paths['/api/seleccion'].post").exists())
 				.andExpect(jsonPath("$.paths['/api/contactos'].post").exists())
 				.andExpect(jsonPath("$.paths['/api/contactos'].get").exists());
+	}
+
+	@Test
+	void permiteContactoDesdeElOrigenVite() throws Exception {
+		mockMvc.perform(options("/api/contactos")
+						.header("Origin", "http://localhost:5173")
+						.header("Access-Control-Request-Method", "POST")
+						.header("Access-Control-Request-Headers", "content-type"))
+				.andExpect(status().isOk())
+				.andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"));
+
+		mockMvc.perform(post("/api/contactos")
+						.header("Origin", "http://localhost:5173")
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "nombre":"Camila Soto",
+								  "email":"camila@ejemplo.cl",
+								  "mensaje":"Mensaje desde el frontend."
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:5173"))
+				.andExpect(jsonPath("$.mensaje").value("Mensaje desde el frontend."));
 	}
 
 	private String registrarCliente(String run, String email) throws Exception {

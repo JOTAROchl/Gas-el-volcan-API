@@ -14,6 +14,11 @@
       "name": "security.jwt.expiration",
       "type": "java.time.Duration",
       "description": "Lifetime of issued JWTs, expressed as an ISO-8601 duration."
+    },
+    {
+      "name": "app.cors.allowed-origin-patterns",
+      "type": "java.lang.String",
+      "description": "Comma-separated CORS origin patterns allowed by the API."
     }
   ]
 }

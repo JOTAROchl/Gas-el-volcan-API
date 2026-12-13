@@ -43,6 +43,10 @@ $env:JWT_SECRET = [Convert]::ToBase64String($jwtSecretBytes)
 `JWT_SECRET` es obligatoria; no la guardes en el repositorio ni la compartas.
 La API se inicia en `http://localhost:8080`.
 
+Para permitir el formulario desde otro origen, `CORS_ALLOWED_ORIGIN_PATTERNS`
+puede contener una lista separada por comas. Por defecto permite el servidor
+local de Vite (`http://localhost:5173` y `http://127.0.0.1:5173`).
+
 Para iniciar el frontend, sigue el README del
 [repositorio Gas El Volcán](https://github.com/JOTAROchl/Gas-Volcan). En
 desarrollo, Vite reenvía `/api` a esta API local.
