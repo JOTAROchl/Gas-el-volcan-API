@@ -98,6 +98,8 @@ public class JwtSecurityConfig {
 				.sessionManagement(session -> session
 						.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(authorize -> authorize
+						.requestMatchers(HttpMethod.POST, "/api/auth/refresh")
+						.authenticated()
 						.requestMatchers(
 								"/api/auth/**",
 								"/v3/api-docs/**",

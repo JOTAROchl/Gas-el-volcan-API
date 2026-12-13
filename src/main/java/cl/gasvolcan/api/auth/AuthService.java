@@ -81,6 +81,13 @@ public class AuthService {
 		return crearRespuesta(usuario);
 	}
 
+	@Transactional(readOnly = true)
+	public AuthResponse renovarSesion(String email) {
+		Usuario usuario = usuarioRepository.findByEmailIgnoreCase(email)
+				.orElseThrow(CredencialesInvalidasException::new);
+		return crearRespuesta(usuario);
+	}
+
 	private AuthResponse crearRespuesta(Usuario usuario) {
 		TokenEmitido token = jwtTokenService.emitir(usuario);
 		return new AuthResponse(

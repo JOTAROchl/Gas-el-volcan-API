@@ -174,8 +174,41 @@ class SeleccionContactoApiTests {
 				.andExpect(jsonPath("$.paths['/api/selecciones/{id}'].get").exists())
 				.andExpect(jsonPath("$.paths['/api/selecciones/{id}'].put").exists())
 				.andExpect(jsonPath("$.paths['/api/selecciones/{id}'].delete").exists())
+				.andExpect(jsonPath("$.paths['/api/auth/refresh'].post").exists())
 				.andExpect(jsonPath("$.paths['/api/contactos'].post").exists())
 				.andExpect(jsonPath("$.paths['/api/contactos'].get").exists());
+	}
+
+	@Test
+	void renuevaJwtValidoYNiegaOperacionesSinPermiso() throws Exception {
+		String tokenCliente = registrarCliente("12345678-5", "camila@ejemplo.cl");
+
+		mockMvc.perform(post("/api/auth/refresh")
+						.header("Authorization", "Bearer " + tokenCliente))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.accessToken").isString())
+				.andExpect(jsonPath("$.expiresIn").value(900));
+
+		mockMvc.perform(post("/api/auth/refresh"))
+				.andExpect(status().isUnauthorized());
+
+		mockMvc.perform(post("/api/productos")
+						.header("Authorization", "Bearer " + tokenCliente)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "codigo":"NO-AUTORIZADO",
+								  "nombre":"Producto bloqueado",
+								  "categoria":"Prueba",
+								  "descripcion":"No debe crearse.",
+								  "unidad":"Unidad",
+								  "precioResidencial":1000,
+								  "precioComercial":900,
+								  "stock":1,
+								  "imagen":"prueba.jpg"
+								}
+								"""))
+				.andExpect(status().isForbidden());
 	}
 
 	@Test

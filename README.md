@@ -90,6 +90,7 @@ rol de administrador en el formulario público.
 |---|---|---|---|
 | `POST` | `/api/auth/registro` | Público | Registrar un cliente |
 | `POST` | `/api/auth/login` | Público | Autenticar y obtener JWT |
+| `POST` | `/api/auth/refresh` | JWT válido | Emitir un nuevo JWT para la misma cuenta |
 | `GET` | `/api/productos` | Público | Listar productos |
 | `GET` | `/api/productos/{codigo}` | Público | Consultar un producto |
 | `POST` | `/api/productos` | Administrador | Crear un producto; el código lo genera el backend |
@@ -117,6 +118,12 @@ Con la API iniciada:
 
 - Swagger UI: `http://localhost:8080/swagger-ui/index.html`
 - Especificación OpenAPI: `http://localhost:8080/v3/api-docs`
+
+Documentación backend adicional:
+
+- [Documentación de APIs](docs/DOCUMENTACION_APIS.md)
+- [APIs e integración](docs/API_INTEGRACION.md)
+- [Cobertura de testing](docs/COBERTURA_TESTING.md)
 
 Para probar operaciones administrativas en Swagger, usa **Authorize** con
 `Bearer <token>` obtenido mediante el inicio de sesión.
