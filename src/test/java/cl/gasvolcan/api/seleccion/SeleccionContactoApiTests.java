@@ -4,6 +4,7 @@ import cl.gasvolcan.api.contactos.ContactoRepository;
 import cl.gasvolcan.api.productos.Producto;
 import cl.gasvolcan.api.productos.ProductoRepository;
 import cl.gasvolcan.api.productos.ProductoRequest;
+import cl.gasvolcan.api.selecciones.SeleccionHistorialRepository;
 import cl.gasvolcan.api.usuarios.RolUsuario;
 import cl.gasvolcan.api.usuarios.Usuario;
 import cl.gasvolcan.api.usuarios.UsuarioRepository;
@@ -24,6 +25,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -44,6 +46,9 @@ class SeleccionContactoApiTests {
 	private ContactoRepository contactoRepository;
 
 	@Autowired
+	private SeleccionHistorialRepository seleccionHistorialRepository;
+
+	@Autowired
 	private ProductoRepository productoRepository;
 
 	@Autowired
@@ -55,6 +60,7 @@ class SeleccionContactoApiTests {
 	@BeforeEach
 	void limpiarDatos() {
 		seleccionRepository.deleteAll();
+		seleccionHistorialRepository.deleteAll();
 		contactoRepository.deleteAll();
 		productoRepository.deleteAll();
 		usuarioRepository.deleteAll();
@@ -163,8 +169,84 @@ class SeleccionContactoApiTests {
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.paths['/api/seleccion'].get").exists())
 				.andExpect(jsonPath("$.paths['/api/seleccion'].post").exists())
+				.andExpect(jsonPath("$.paths['/api/selecciones'].get").exists())
+				.andExpect(jsonPath("$.paths['/api/selecciones'].post").exists())
+				.andExpect(jsonPath("$.paths['/api/selecciones/{id}'].get").exists())
+				.andExpect(jsonPath("$.paths['/api/selecciones/{id}'].put").exists())
+				.andExpect(jsonPath("$.paths['/api/selecciones/{id}'].delete").exists())
 				.andExpect(jsonPath("$.paths['/api/contactos'].post").exists())
 				.andExpect(jsonPath("$.paths['/api/contactos'].get").exists());
+	}
+
+	@Test
+	void creaHistorialDeSeleccionYAplicaPermisos() throws Exception {
+		productoRepository.saveAndFlush(new Producto(PRODUCTO_CODIGO, new ProductoRequest(
+				"Cilindro",
+				"Cilindro histórico",
+				"Producto de prueba.",
+				"Unidad",
+				new BigDecimal("12000"),
+				new BigDecimal("11000"),
+				10,
+				"/images/historico.jpg")));
+		String tokenCliente = registrarCliente("12345678-5", "camila@ejemplo.cl");
+		String otroToken = registrarCliente("11111111-1", "otra@ejemplo.cl");
+		String tokenAdmin = crearAdminYObtenerToken();
+
+		MvcResult resultado = mockMvc.perform(post("/api/selecciones")
+						.header("Authorization", "Bearer " + tokenCliente)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "metodoPago":"TRANSFERENCIA",
+								  "direccionEntrega":"Av. Central 123",
+								  "items":[{"codigoProducto":"TEST-GLP","cantidad":2}]
+								}
+								"""))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.estado").value("PENDIENTE"))
+				.andExpect(jsonPath("$.metodoPago").value("TRANSFERENCIA"))
+				.andExpect(jsonPath("$.total").value(24000))
+				.andExpect(jsonPath("$.items[0].nombreProducto").value("Cilindro histórico"))
+				.andReturn();
+		int id = JsonPath.read(resultado.getResponse().getContentAsString(), "$.id");
+
+		mockMvc.perform(get("/api/selecciones")
+						.header("Authorization", "Bearer " + tokenCliente))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$", org.hamcrest.Matchers.hasSize(1)));
+
+		mockMvc.perform(get("/api/selecciones/{id}", id)
+						.header("Authorization", "Bearer " + otroToken))
+				.andExpect(status().isForbidden());
+
+		mockMvc.perform(get("/api/selecciones")
+						.header("Authorization", "Bearer " + tokenAdmin))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$", org.hamcrest.Matchers.hasSize(1)));
+
+		mockMvc.perform(put("/api/selecciones/{id}", id)
+						.header("Authorization", "Bearer " + tokenAdmin)
+						.contentType(MediaType.APPLICATION_JSON)
+						.content("""
+								{
+								  "metodoPago":"EFECTIVO",
+								  "direccionEntrega":"Av. Nueva 456",
+								  "estado":"COMPLETADA",
+								  "items":[{"codigoProducto":"TEST-GLP","cantidad":1}]
+								}
+								"""))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.estado").value("COMPLETADA"))
+				.andExpect(jsonPath("$.total").value(12000));
+
+		mockMvc.perform(delete("/api/selecciones/{id}", id)
+						.header("Authorization", "Bearer " + tokenCliente))
+				.andExpect(status().isNoContent());
+
+		mockMvc.perform(get("/api/selecciones/{id}", id)
+						.header("Authorization", "Bearer " + tokenAdmin))
+				.andExpect(status().isNotFound());
 	}
 
 	@Test

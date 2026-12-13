@@ -22,6 +22,8 @@ Flyway administra el esquema con migraciones SQL en
 - V2 crea la tabla de usuarios con restricciones únicas para RUN y correo.
 - V3 carga los 14 productos iniciales que no existan ya, sin duplicar sus
   códigos.
+- V4 crea las tablas de selección por cuenta y del buzón de contacto.
+- V5 crea el historial independiente de selecciones y sus comprobantes.
 
 Hibernate valida el esquema y no lo modifica. H2 se utiliza únicamente en las
 pruebas automatizadas; la ejecución local normal utiliza MySQL.
@@ -97,6 +99,11 @@ rol de administrador en el formulario público.
 | `POST` | `/api/seleccion` | Cliente autenticado | Agregar unidades de un producto a la selección |
 | `DELETE` | `/api/seleccion/{codigoProducto}` | Cliente autenticado | Quitar un producto de la selección |
 | `DELETE` | `/api/seleccion` | Cliente autenticado | Vaciar la selección |
+| `GET` | `/api/selecciones` | Cliente autenticado / Administrador | Consultar las selecciones propias o todas |
+| `POST` | `/api/selecciones` | Cliente autenticado | Crear una selección histórica ficticia |
+| `GET` | `/api/selecciones/{id}` | Propietario / Administrador | Consultar una selección por identificador |
+| `PUT` | `/api/selecciones/{id}` | Propietario / Administrador | Actualizar productos, pago o estado |
+| `DELETE` | `/api/selecciones/{id}` | Propietario / Administrador | Eliminar una selección del historial |
 | `POST` | `/api/contactos` | Público | Enviar una consulta de contacto |
 | `GET` | `/api/contactos` | Administrador | Consultar los mensajes recibidos |
 
@@ -116,11 +123,14 @@ Para probar operaciones administrativas en Swagger, usa **Authorize** con
 
 ## Alcance actual y límites
 
-La API ofrece el catálogo, la autenticación, la selección y el formulario de
+La API ofrece el catálogo, la autenticación, la selección, el historial de selecciones y el formulario de
 contacto. El frontend debe enviar el JWT al usar la selección; las operaciones
 administrativas de productos y la consulta de mensajes de contacto requieren un
 JWT de administrador. La selección es independiente por cuenta y no reserva
-stock ni constituye una compra. El formulario de contacto almacena consultas
+stock ni constituye una compra. El historial `/api/selecciones` sí conserva
+comprobantes independientes con estados y métodos de pago ficticios; no cobra
+ni desconta stock. Los clientes gestionan sus propios registros y los
+administradores pueden consultar y actualizar todos. El formulario de contacto almacena consultas
 para revisión administrativa; no envía correos ni crea pedidos o reservas.
 
 La configuración local utiliza el proxy de Vite. Si frontend y API se
